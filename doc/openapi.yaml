@@ -1,0 +1,1408 @@
+---
+openapi: 3.0.3
+info:
+  title: app
+  version: 1.0.0
+servers: []
+paths:
+  "/api/v1/auth/login":
+    post:
+      summary: create
+      tags:
+      - Api::V1::Session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+              - email
+              - password
+            example:
+              email: marcus@yundt.example
+              password: password123
+      responses:
+        '200':
+          description: retorna token com credenciais válidas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          email:
+                            type: string
+                          role:
+                            type: string
+                        required:
+                        - id
+                        - email
+                        - role
+                    required:
+                    - token
+                    - user
+                required:
+                - data
+              example:
+                data:
+                  token: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiYzc3YWQ4YjUtYjg5ZC00NjE0LThmYWEtNGY1YzZkOWUxZjVmIiwicm9sZSI6ImN1c3RvbWVyIiwiZXhwIjoxNzcxNjA2MzQyLCJpYXQiOjE3NzE1MTk5NDJ9.BPFcaWgZwLZeq1avtAAWf-o9Oqj3p7TM14dk4rHYee8
+                  user:
+                    id: c77ad8b5-b89d-4614-8faa-4f5c6d9e1f5f
+                    email: marcus@yundt.example
+                    role: customer
+        '401':
+          description: retorna 401 com email inexistente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Email ou senha inválidos
+  "/api/v1/orders":
+    get:
+      summary: index
+      responses:
+        '200':
+          description: admin vê todos os pedidos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        customer_id:
+                          type: string
+                        store_id:
+                          type: string
+                        status:
+                          type: string
+                        total:
+                          type: string
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              product_id:
+                                type: string
+                              product_name:
+                                type: string
+                              quantity:
+                                type: integer
+                              unit_price:
+                                type: string
+                              subtotal:
+                                type: string
+                            required:
+                            - id
+                            - product_id
+                            - product_name
+                            - quantity
+                            - unit_price
+                            - subtotal
+                        created_at:
+                          type: string
+                      required:
+                      - id
+                      - customer_id
+                      - store_id
+                      - status
+                      - total
+                      - items
+                      - created_at
+                required:
+                - data
+              example:
+                data:
+                - id: 69583425-4665-47e2-83ba-737eff70d28b
+                  customer_id: 5b1bba36-c8f7-4054-8a5b-4d8f793dcd57
+                  store_id: 7e69de42-75bb-42e2-8d35-615a81c7aac3
+                  status: pending
+                  total: '10.0'
+                  items:
+                  - id: 16f0d980-4ecd-46a3-97ee-bc9739c83279
+                    product_id: 5d37872a-97d3-466d-9786-841bcd9edb6b
+                    product_name: Produto
+                    quantity: 1
+                    unit_price: '10.0'
+                    subtotal: '10.0'
+                  created_at: '2026-02-19T16:52:18.182Z'
+                - id: e09aabf6-18ca-4221-8451-7e85ad3e1b1c
+                  customer_id: d383e1c2-79ac-4f93-b2c5-e3f8c12b8b6f
+                  store_id: 8427e76c-7d9d-4345-8abf-ce0a8adac78c
+                  status: pending
+                  total: '10.0'
+                  items:
+                  - id: c11260a2-3c48-4962-8af2-a42794c3bfbb
+                    product_id: 0d724dfd-1a2b-4b71-8867-7edcfa116fb4
+                    product_name: Produto
+                    quantity: 1
+                    unit_price: '10.0'
+                    subtotal: '10.0'
+                  created_at: '2026-02-19T16:52:17.958Z'
+        '401':
+          description: retorna 401 sem token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Token ausente
+        '404':
+          description: retorna 401 sem token
+          content:
+            text/html:
+              schema:
+                type: string
+              example: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\"
+                />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n
+                \ <meta name=\"turbo-visit-control\" content=\"reload\">\n  <title>Action
+                Controller: Exception caught</title>\n  <style>\n    body {\n      background-color:
+                #FAFAFA;\n      color: #333;\n      color-scheme: light dark;\n      supported-color-schemes:
+                light dark;\n      margin: 0px;\n    }\n\n    body, p, ol, ul, td
+                {\n      font-family: helvetica, verdana, arial, sans-serif;\n      font-size:
+                \  13px;\n      line-height: 18px;\n    }\n\n    pre {\n      font-size:
+                11px;\n      white-space: pre-wrap;\n    }\n\n    pre.box {\n      border:
+                1px solid #EEE;\n      padding: 10px;\n      margin: 0px;\n      width:
+                958px;\n    }\n\n    header {\n      color: #F0F0F0;\n      background:
+                #C00;\n      padding: 0.5em 1.5em;\n    }\n\n    h1 {\n      overflow-wrap:
+                break-word;\n      margin: 0.2em 0;\n      line-height: 1.1em;\n      font-size:
+                2em;\n    }\n\n    h2 {\n      color: #C00;\n      line-height: 25px;\n
+                \   }\n\n    code.traces {\n      font-size: 11px;\n    }\n\n    .response-heading,
+                .request-heading {\n      margin-top: 30px;\n    }\n\n    .exception-message
+                {\n      padding: 8px 0;\n    }\n\n    .exception-message .message
+                {\n      margin-bottom: 8px;\n      line-height: 25px;\n      font-size:
+                1.5em;\n      font-weight: bold;\n      color: #C00;\n    }\n\n    .details
+                {\n      border: 1px solid #D0D0D0;\n      border-radius: 4px;\n      margin:
+                1em 0px;\n      display: block;\n      max-width: 978px;\n    }\n\n
+                \   .summary {\n      padding: 8px 15px;\n      border-bottom: 1px
+                solid #D0D0D0;\n      display: block;\n    }\n\n    a.summary {\n
+                \     color: #F0F0F0;\n      text-decoration: none;\n      background:
+                #C52F24;\n      border-bottom: none;\n    }\n\n    .details pre {\n
+                \     margin: 5px;\n      border: none;\n    }\n\n    #container {\n
+                \     box-sizing: border-box;\n      width: 100%;\n      padding:
+                0 1.5em;\n    }\n\n    .source * {\n      margin: 0px;\n      padding:
+                0px;\n    }\n\n    .source {\n      border: 1px solid #D9D9D9;\n      background:
+                #ECECEC;\n      max-width: 978px;\n    }\n\n    .source pre {\n      padding:
+                10px 0px;\n      border: none;\n    }\n\n    .source .data {\n      font-size:
+                80%;\n      overflow: auto;\n      background-color: #FFF;\n    }\n\n
+                \   .info {\n      padding: 0.5em;\n    }\n\n    .source .data .line_numbers
+                {\n      background-color: #ECECEC;\n      color: #555;\n      padding:
+                1em .5em;\n      border-right: 1px solid #DDD;\n      text-align:
+                right;\n    }\n\n    .line {\n      padding-left: 10px;\n      white-space:
+                pre;\n    }\n\n    .line:hover {\n      background-color: #F6F6F6;\n
+                \   }\n\n    .line.active {\n      background-color: #FCC;\n    }\n\n
+                \   .error_highlight {\n      display: inline-block;\n      background-color:
+                #FF9;\n      text-decoration: #F00 wavy underline;\n    }\n\n    .error_highlight_tip
+                {\n      color: #666;\n      padding: 2px 2px;\n      font-size: 10px;\n
+                \   }\n\n    .button_to {\n      display: inline-block;\n      margin-top:
+                0.75em;\n      margin-bottom: 0.75em;\n    }\n\n    .hidden {\n      display:
+                none;\n    }\n\n    .correction {\n      list-style-type: none;\n
+                \   }\n\n    input[type=\"submit\"] {\n      color: white;\n      background-color:
+                #C00;\n      border: none;\n      border-radius: 12px;\n      box-shadow:
+                0 3px #F99;\n      font-size: 13px;\n      font-weight: bold;\n      margin:
+                0;\n      padding: 10px 18px;\n      cursor: pointer;\n      -webkit-appearance:
+                none;\n    }\n    input[type=\"submit\"]:focus,\n    input[type=\"submit\"]:hover
+                {\n      opacity: 0.8;\n    }\n    input[type=\"submit\"]:active {\n
+                \     box-shadow: 0 2px #F99;\n      transform: translateY(1px)\n
+                \   }\n\n    a { color: #980905; }\n    a:visited { color: #666; }\n
+                \   a.trace-frames {\n      color: #666;\n      overflow-wrap: break-word;\n
+                \   }\n    a:hover, a.trace-frames.selected { color: #C00; }\n    a.summary:hover
+                { color: #FFF; }\n\n    @media (prefers-color-scheme: dark) {\n      body
+                {\n        background-color: #222;\n        color: #ECECEC;\n      }\n\n
+                \     .details, .summary {\n        border-color: #666;\n      }\n\n
+                \     .source {\n        border-color: #555;\n        background-color:
+                #333;\n      }\n\n      .source .data {\n        background: #444;\n
+                \     }\n\n      .source .data .line_numbers {\n        background:
+                #333;\n        border-color: #222;\n      }\n\n      .line:hover {\n
+                \       background: #666;\n      }\n\n      .line.active {\n        background-color:
+                #900;\n      }\n\n      .error_highlight {\n        color: #333;\n
+                \     }\n\n      input[type=\"submit\"] {\n        box-shadow: 0 3px
+                #800;\n      }\n      input[type=\"submit\"]:active {\n        box-shadow:
+                0 2px #800;\n      }\n\n      a { color: #C00; }\n      a.trace-frames
+                { color: #999; }\n      a:hover, a.trace-frames.selected { color:
+                #E9382B; }\n    }\n\n      h2, p {\n    padding-left: 30px;\n  }\n\n
+                \ #route_table {\n    margin: 0;\n    border-collapse: collapse;\n
+                \   word-wrap:break-word;\n    table-layout: fixed;\n    width:100%;\n
+                \ }\n\n  #route_table thead tr {\n    border-bottom: 2px solid #ddd;\n
+                \ }\n\n  #route_table th {\n    padding-left: 30px;\n    text-align:
+                left;\n  }\n\n  #route_table thead tr.bottom {\n    border-bottom:
+                none;\n  }\n\n  #route_table thead tr.bottom th {\n    padding: 10px
+                30px;\n    line-height: 15px;\n  }\n\n  #route_table #search_container
+                {\n    padding: 7px 30px;\n  }\n\n  #route_table thead tr th input#search
+                {\n    -webkit-appearance: textfield;\n    width:100%;\n  }\n\n  #route_table
+                thead th.http-verb {\n    width: 10%;\n  }\n\n  #route_table tbody
+                tr {\n    border-bottom: 1px solid #ddd;\n  }\n\n  #route_table tbody
+                tr:nth-child(odd) {\n    background: #f2f2f2;\n  }\n\n  #route_table
+                tbody.exact_matches,\n  #route_table tbody.fuzzy_matches {\n    background-color:
+                LightGoldenRodYellow;\n    border-bottom: solid 2px SlateGrey;\n  }\n\n
+                \ #route_table tbody.exact_matches tr,\n  #route_table tbody.fuzzy_matches
+                tr {\n    background: none;\n    border-bottom: none;\n  }\n\n  #route_table
+                td {\n    padding: 4px 30px;\n  }\n\n  @media (prefers-color-scheme:
+                dark) {\n    #route_table tbody tr:nth-child(odd) {\n      background:
+                #282828;\n    }\n\n    #route_table tbody.exact_matches tr,\n    #route_table
+                tbody.fuzzy_matches tr {\n      background: DarkSlateGrey;\n    }\n
+                \ }\n\n  </style>\n\n  <script>\n    var toggle = function(id) {\n
+                \     document.getElementById(id).classList.toggle('hidden');\n      return
+                false;\n    }\n    var show = function(id) {\n      document.getElementById(id).style.display
+                = 'block';\n    }\n    var hide = function(id) {\n      document.getElementById(id).style.display
+                = 'none';\n    }\n    var toggleSessionDump = function() {\n      return
+                toggle('session_dump');\n    }\n    var toggleEnvDump = function()
+                {\n      return toggle('env_dump');\n    }\n  </script>\n</head>\n<body>\n\n
+                \ <header role=\"banner\">\n  <h1>Routing Error</h1>\n</header>\n<main
+                role=\"main\" id=\"container\">\n  <h2>No route matches [GET] &quot;/api/v1/orders&quot;</h2>\n\n
+                \ \n<p><code>Rails.root: /app</code></p>\n\n<div id=\"traces-0\">\n
+                \   <a href=\"#\" onclick=\"hide(&#39;Framework-Trace-0&#39;);hide(&#39;Full-Trace-0&#39;);show(&#39;Application-Trace-0&#39;);;
+                return false;\">Application Trace</a> |\n    <a href=\"#\" onclick=\"hide(&#39;Application-Trace-0&#39;);hide(&#39;Full-Trace-0&#39;);show(&#39;Framework-Trace-0&#39;);;
+                return false;\">Framework Trace</a> |\n    <a href=\"#\" onclick=\"hide(&#39;Application-Trace-0&#39;);hide(&#39;Framework-Trace-0&#39;);show(&#39;Full-Trace-0&#39;);;
+                return false;\">Full Trace</a> \n\n    <div id=\"Application-Trace-0\"
+                style=\"display: block;\">\n      <code class=\"traces\">\n      </code>\n
+                \   </div>\n    <div id=\"Framework-Trace-0\" style=\"display: none;\">\n
+                \     <code class=\"traces\">\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"0\" href=\"#\">\n
+                \           actionpack (8.0.4) lib/action_dispatch/middleware/debug_exceptions.rb:35:in
+                &#39;ActionDispatch::DebugExceptions#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"1\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/show_exceptions.rb:32:in
+                &#39;ActionDispatch::ShowExceptions#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"2\" href=\"#\">\n            railties (8.0.4) lib/rails/rack/logger.rb:41:in
+                &#39;Rails::Rack::Logger#call_app&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"3\" href=\"#\">\n            railties (8.0.4) lib/rails/rack/logger.rb:29:in
+                &#39;Rails::Rack::Logger#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"4\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/remote_ip.rb:96:in
+                &#39;ActionDispatch::RemoteIp#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"5\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/request_id.rb:34:in
+                &#39;ActionDispatch::RequestId#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"6\" href=\"#\">\n            rack (3.2.5) lib/rack/runtime.rb:24:in
+                &#39;Rack::Runtime#call&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"7\" href=\"#\">\n            activesupport (8.0.4)
+                lib/active_support/cache/strategy/local_cache_middleware.rb:29:in
+                &#39;ActiveSupport::Cache::Strategy::LocalCache::Middleware#call&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"8\"
+                href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/executor.rb:16:in
+                &#39;ActionDispatch::Executor#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"9\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/static.rb:27:in
+                &#39;ActionDispatch::Static#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"10\" href=\"#\">\n            rack (3.2.5) lib/rack/sendfile.rb:131:in
+                &#39;Rack::Sendfile#call&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"11\" href=\"#\">\n            railties (8.0.4) lib/rails/engine.rb:535:in
+                &#39;Rails::Engine#call&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"12\" href=\"#\">\n            rack-test (2.2.0) lib/rack/test.rb:360:in
+                &#39;Rack::Test::Session#process_request&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"13\" href=\"#\">\n            rack-test (2.2.0) lib/rack/test.rb:153:in
+                &#39;Rack::Test::Session#request&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"14\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/testing/integration.rb:297:in
+                &#39;ActionDispatch::Integration::Session#process&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"15\" href=\"#\">\n
+                \           actionpack (8.0.4) lib/action_dispatch/testing/integration.rb:19:in
+                &#39;ActionDispatch::Integration::RequestHelpers#get&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"16\" href=\"#\">\n
+                \           actionpack (8.0.4) lib/action_dispatch/testing/integration.rb:388:in
+                &#39;ActionDispatch::Integration::Runner#get&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"17\" href=\"#\">\n
+                \           spec/requests/api/v1/orders_spec.rb:70:in &#39;block (3
+                levels) in &lt;top (required)&gt;&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"18\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example.rb:263:in &#39;BasicObject#instance_exec&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"19\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:263:in
+                &#39;block in RSpec::Core::Example#run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"20\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example.rb:511:in &#39;block in RSpec::Core::Example#with_around_and_singleton_context_hooks&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"21\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:468:in
+                &#39;block in RSpec::Core::Example#with_around_example_hooks&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"22\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/hooks.rb:486:in
+                &#39;block in RSpec::Core::Hooks::HookCollections#run&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"23\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/hooks.rb:626:in &#39;block
+                in RSpec::Core::Hooks::HookCollections#run_around_example_hooks_for&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"24\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:352:in
+                &#39;RSpec::Core::Example::Procsy#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"25\" href=\"#\">\n            rspec-rails (8.0.3)
+                lib/rspec/rails/adapters.rb:75:in &#39;block (2 levels) in &lt;module:MinitestLifecycleAdapter&gt;&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"26\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:457:in
+                &#39;BasicObject#instance_exec&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"27\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example.rb:457:in &#39;RSpec::Core::Example#instance_exec&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"28\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/hooks.rb:390:in
+                &#39;RSpec::Core::Hooks::AroundHook#execute_with&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"29\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/hooks.rb:628:in &#39;block
+                (2 levels) in RSpec::Core::Hooks::HookCollections#run_around_example_hooks_for&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"30\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:352:in
+                &#39;RSpec::Core::Example::Procsy#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"31\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/hooks.rb:629:in &#39;RSpec::Core::Hooks::HookCollections#run_around_example_hooks_for&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"32\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/hooks.rb:486:in
+                &#39;RSpec::Core::Hooks::HookCollections#run&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"33\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/example.rb:468:in &#39;RSpec::Core::Example#with_around_example_hooks&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"34\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:511:in
+                &#39;RSpec::Core::Example#with_around_and_singleton_context_hooks&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"35\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:259:in
+                &#39;RSpec::Core::Example#run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"36\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example_group.rb:653:in &#39;block in RSpec::Core::ExampleGroup.run_examples&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"37\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example_group.rb:649:in
+                &#39;Array#map&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"38\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example_group.rb:649:in &#39;RSpec::Core::ExampleGroup.run_examples&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"39\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example_group.rb:614:in
+                &#39;RSpec::Core::ExampleGroup.run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"40\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example_group.rb:615:in &#39;block in RSpec::Core::ExampleGroup.run&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"41\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example_group.rb:615:in
+                &#39;Array#map&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"42\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example_group.rb:615:in &#39;RSpec::Core::ExampleGroup.run&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"43\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/runner.rb:121:in
+                &#39;block (3 levels) in RSpec::Core::Runner#run_specs&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"44\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/runner.rb:121:in &#39;Array#map&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"45\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/runner.rb:121:in
+                &#39;block (2 levels) in RSpec::Core::Runner#run_specs&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"46\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/configuration.rb:2097:in
+                &#39;RSpec::Core::Configuration#with_suite_hooks&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"47\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/runner.rb:116:in &#39;block
+                in RSpec::Core::Runner#run_specs&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"48\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/reporter.rb:74:in &#39;RSpec::Core::Reporter#report&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"49\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/runner.rb:115:in
+                &#39;RSpec::Core::Runner#run_specs&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"50\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/runner.rb:89:in &#39;RSpec::Core::Runner#run&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"51\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/runner.rb:71:in
+                &#39;RSpec::Core::Runner.run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"52\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/runner.rb:45:in &#39;RSpec::Core::Runner.invoke&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"53\"
+                href=\"#\">\n            rspec-core (3.13.6) exe/rspec:4:in &#39;&lt;top
+                (required)&gt;&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"54\" href=\"#\">\n            /usr/local/lib/ruby/4.0.0/rubygems.rb:303:in
+                &#39;Kernel#load&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"55\" href=\"#\">\n            /usr/local/lib/ruby/4.0.0/rubygems.rb:303:in
+                &#39;Gem.activate_and_load_bin_path&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"56\" href=\"#\">\n            /usr/local/bundle/bin/rspec:25:in
+                &#39;&lt;top (required)&gt;&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"57\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli/exec.rb:61:in
+                &#39;Kernel.load&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"58\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli/exec.rb:61:in
+                &#39;Bundler::CLI::Exec#kernel_load&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"59\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli/exec.rb:24:in
+                &#39;Bundler::CLI::Exec#run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"60\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli.rb:500:in
+                &#39;Bundler::CLI#exec&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"61\" href=\"#\">\n            bundler (4.0.6) lib/bundler/vendor/thor/lib/thor/command.rb:28:in
+                &#39;Bundler::Thor::Command#run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"62\" href=\"#\">\n            bundler (4.0.6) lib/bundler/vendor/thor/lib/thor/invocation.rb:127:in
+                &#39;Bundler::Thor::Invocation#invoke_command&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"63\" href=\"#\">\n
+                \           bundler (4.0.6) lib/bundler/vendor/thor/lib/thor.rb:538:in
+                &#39;Bundler::Thor.dispatch&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"64\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli.rb:35:in
+                &#39;Bundler::CLI.dispatch&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"65\" href=\"#\">\n            bundler (4.0.6) lib/bundler/vendor/thor/lib/thor/base.rb:584:in
+                &#39;Bundler::Thor::Base::ClassMethods#start&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"66\" href=\"#\">\n
+                \           bundler (4.0.6) lib/bundler/cli.rb:29:in &#39;Bundler::CLI.start&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"67\"
+                href=\"#\">\n            bundler (4.0.6) exe/bundle:28:in &#39;block
+                in &lt;top (required)&gt;&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"68\" href=\"#\">\n            bundler (4.0.6) lib/bundler/friendly_errors.rb:118:in
+                &#39;Bundler.with_friendly_errors&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"69\" href=\"#\">\n            bundler (4.0.6) exe/bundle:20:in
+                &#39;&lt;top (required)&gt;&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"70\" href=\"#\">\n            /usr/local/lib/ruby/4.0.0/rubygems.rb:303:in
+                &#39;Kernel#load&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"71\" href=\"#\">\n            /usr/local/lib/ruby/4.0.0/rubygems.rb:303:in
+                &#39;Gem.activate_and_load_bin_path&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"72\" href=\"#\">\n            /usr/local/bundle/bin/bundle:25:in
+                &#39;&lt;main&gt;&#39;\n          </a>\n          <br>\n      </code>\n
+                \   </div>\n    <div id=\"Full-Trace-0\" style=\"display: none;\">\n
+                \     <code class=\"traces\">\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"0\" href=\"#\">\n
+                \           actionpack (8.0.4) lib/action_dispatch/middleware/debug_exceptions.rb:35:in
+                &#39;ActionDispatch::DebugExceptions#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"1\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/show_exceptions.rb:32:in
+                &#39;ActionDispatch::ShowExceptions#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"2\" href=\"#\">\n            railties (8.0.4) lib/rails/rack/logger.rb:41:in
+                &#39;Rails::Rack::Logger#call_app&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"3\" href=\"#\">\n            railties (8.0.4) lib/rails/rack/logger.rb:29:in
+                &#39;Rails::Rack::Logger#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"4\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/remote_ip.rb:96:in
+                &#39;ActionDispatch::RemoteIp#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"5\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/request_id.rb:34:in
+                &#39;ActionDispatch::RequestId#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"6\" href=\"#\">\n            rack (3.2.5) lib/rack/runtime.rb:24:in
+                &#39;Rack::Runtime#call&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"7\" href=\"#\">\n            activesupport (8.0.4)
+                lib/active_support/cache/strategy/local_cache_middleware.rb:29:in
+                &#39;ActiveSupport::Cache::Strategy::LocalCache::Middleware#call&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"8\"
+                href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/executor.rb:16:in
+                &#39;ActionDispatch::Executor#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"9\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/middleware/static.rb:27:in
+                &#39;ActionDispatch::Static#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"10\" href=\"#\">\n            rack (3.2.5) lib/rack/sendfile.rb:131:in
+                &#39;Rack::Sendfile#call&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"11\" href=\"#\">\n            railties (8.0.4) lib/rails/engine.rb:535:in
+                &#39;Rails::Engine#call&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"12\" href=\"#\">\n            rack-test (2.2.0) lib/rack/test.rb:360:in
+                &#39;Rack::Test::Session#process_request&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"13\" href=\"#\">\n            rack-test (2.2.0) lib/rack/test.rb:153:in
+                &#39;Rack::Test::Session#request&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"14\" href=\"#\">\n            actionpack (8.0.4) lib/action_dispatch/testing/integration.rb:297:in
+                &#39;ActionDispatch::Integration::Session#process&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"15\" href=\"#\">\n
+                \           actionpack (8.0.4) lib/action_dispatch/testing/integration.rb:19:in
+                &#39;ActionDispatch::Integration::RequestHelpers#get&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"16\" href=\"#\">\n
+                \           actionpack (8.0.4) lib/action_dispatch/testing/integration.rb:388:in
+                &#39;ActionDispatch::Integration::Runner#get&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"17\" href=\"#\">\n
+                \           spec/requests/api/v1/orders_spec.rb:70:in &#39;block (3
+                levels) in &lt;top (required)&gt;&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"18\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example.rb:263:in &#39;BasicObject#instance_exec&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"19\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:263:in
+                &#39;block in RSpec::Core::Example#run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"20\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example.rb:511:in &#39;block in RSpec::Core::Example#with_around_and_singleton_context_hooks&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"21\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:468:in
+                &#39;block in RSpec::Core::Example#with_around_example_hooks&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"22\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/hooks.rb:486:in
+                &#39;block in RSpec::Core::Hooks::HookCollections#run&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"23\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/hooks.rb:626:in &#39;block
+                in RSpec::Core::Hooks::HookCollections#run_around_example_hooks_for&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"24\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:352:in
+                &#39;RSpec::Core::Example::Procsy#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"25\" href=\"#\">\n            rspec-rails (8.0.3)
+                lib/rspec/rails/adapters.rb:75:in &#39;block (2 levels) in &lt;module:MinitestLifecycleAdapter&gt;&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"26\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:457:in
+                &#39;BasicObject#instance_exec&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"27\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example.rb:457:in &#39;RSpec::Core::Example#instance_exec&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"28\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/hooks.rb:390:in
+                &#39;RSpec::Core::Hooks::AroundHook#execute_with&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"29\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/hooks.rb:628:in &#39;block
+                (2 levels) in RSpec::Core::Hooks::HookCollections#run_around_example_hooks_for&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"30\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:352:in
+                &#39;RSpec::Core::Example::Procsy#call&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"31\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/hooks.rb:629:in &#39;RSpec::Core::Hooks::HookCollections#run_around_example_hooks_for&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"32\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/hooks.rb:486:in
+                &#39;RSpec::Core::Hooks::HookCollections#run&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"33\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/example.rb:468:in &#39;RSpec::Core::Example#with_around_example_hooks&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"34\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:511:in
+                &#39;RSpec::Core::Example#with_around_and_singleton_context_hooks&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"35\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example.rb:259:in
+                &#39;RSpec::Core::Example#run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"36\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example_group.rb:653:in &#39;block in RSpec::Core::ExampleGroup.run_examples&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"37\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example_group.rb:649:in
+                &#39;Array#map&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"38\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example_group.rb:649:in &#39;RSpec::Core::ExampleGroup.run_examples&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"39\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example_group.rb:614:in
+                &#39;RSpec::Core::ExampleGroup.run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"40\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example_group.rb:615:in &#39;block in RSpec::Core::ExampleGroup.run&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"41\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/example_group.rb:615:in
+                &#39;Array#map&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"42\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/example_group.rb:615:in &#39;RSpec::Core::ExampleGroup.run&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"43\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/runner.rb:121:in
+                &#39;block (3 levels) in RSpec::Core::Runner#run_specs&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"44\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/runner.rb:121:in &#39;Array#map&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"45\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/runner.rb:121:in
+                &#39;block (2 levels) in RSpec::Core::Runner#run_specs&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"46\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/configuration.rb:2097:in
+                &#39;RSpec::Core::Configuration#with_suite_hooks&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"47\" href=\"#\">\n
+                \           rspec-core (3.13.6) lib/rspec/core/runner.rb:116:in &#39;block
+                in RSpec::Core::Runner#run_specs&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"48\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/reporter.rb:74:in &#39;RSpec::Core::Reporter#report&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"49\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/runner.rb:115:in
+                &#39;RSpec::Core::Runner#run_specs&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"50\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/runner.rb:89:in &#39;RSpec::Core::Runner#run&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"51\"
+                href=\"#\">\n            rspec-core (3.13.6) lib/rspec/core/runner.rb:71:in
+                &#39;RSpec::Core::Runner.run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"52\" href=\"#\">\n            rspec-core (3.13.6)
+                lib/rspec/core/runner.rb:45:in &#39;RSpec::Core::Runner.invoke&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"53\"
+                href=\"#\">\n            rspec-core (3.13.6) exe/rspec:4:in &#39;&lt;top
+                (required)&gt;&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"54\" href=\"#\">\n            /usr/local/lib/ruby/4.0.0/rubygems.rb:303:in
+                &#39;Kernel#load&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"55\" href=\"#\">\n            /usr/local/lib/ruby/4.0.0/rubygems.rb:303:in
+                &#39;Gem.activate_and_load_bin_path&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"56\" href=\"#\">\n            /usr/local/bundle/bin/rspec:25:in
+                &#39;&lt;top (required)&gt;&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"57\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli/exec.rb:61:in
+                &#39;Kernel.load&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"58\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli/exec.rb:61:in
+                &#39;Bundler::CLI::Exec#kernel_load&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"59\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli/exec.rb:24:in
+                &#39;Bundler::CLI::Exec#run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"60\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli.rb:500:in
+                &#39;Bundler::CLI#exec&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"61\" href=\"#\">\n            bundler (4.0.6) lib/bundler/vendor/thor/lib/thor/command.rb:28:in
+                &#39;Bundler::Thor::Command#run&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"62\" href=\"#\">\n            bundler (4.0.6) lib/bundler/vendor/thor/lib/thor/invocation.rb:127:in
+                &#39;Bundler::Thor::Invocation#invoke_command&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"63\" href=\"#\">\n
+                \           bundler (4.0.6) lib/bundler/vendor/thor/lib/thor.rb:538:in
+                &#39;Bundler::Thor.dispatch&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"64\" href=\"#\">\n            bundler (4.0.6) lib/bundler/cli.rb:35:in
+                &#39;Bundler::CLI.dispatch&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"65\" href=\"#\">\n            bundler (4.0.6) lib/bundler/vendor/thor/lib/thor/base.rb:584:in
+                &#39;Bundler::Thor::Base::ClassMethods#start&#39;\n          </a>\n
+                \         <br>\n          <a class=\"trace-frames trace-frames-0\"
+                data-exception-object-id=\"8048\" data-frame-id=\"66\" href=\"#\">\n
+                \           bundler (4.0.6) lib/bundler/cli.rb:29:in &#39;Bundler::CLI.start&#39;\n
+                \         </a>\n          <br>\n          <a class=\"trace-frames
+                trace-frames-0\" data-exception-object-id=\"8048\" data-frame-id=\"67\"
+                href=\"#\">\n            bundler (4.0.6) exe/bundle:28:in &#39;block
+                in &lt;top (required)&gt;&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"68\" href=\"#\">\n            bundler (4.0.6) lib/bundler/friendly_errors.rb:118:in
+                &#39;Bundler.with_friendly_errors&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"69\" href=\"#\">\n            bundler (4.0.6) exe/bundle:20:in
+                &#39;&lt;top (required)&gt;&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"70\" href=\"#\">\n            /usr/local/lib/ruby/4.0.0/rubygems.rb:303:in
+                &#39;Kernel#load&#39;\n          </a>\n          <br>\n          <a
+                class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"71\" href=\"#\">\n            /usr/local/lib/ruby/4.0.0/rubygems.rb:303:in
+                &#39;Gem.activate_and_load_bin_path&#39;\n          </a>\n          <br>\n
+                \         <a class=\"trace-frames trace-frames-0\" data-exception-object-id=\"8048\"
+                data-frame-id=\"72\" href=\"#\">\n            /usr/local/bundle/bin/bundle:25:in
+                &#39;&lt;main&gt;&#39;\n          </a>\n          <br>\n      </code>\n
+                \   </div>\n\n  <script>\n    (function() {\n      var traceFrames
+                = document.getElementsByClassName('trace-frames-0');\n      var selectedFrame,
+                currentSource = document.getElementById('frame-source-0-0');\n\n      //
+                Add click listeners for all stack frames\n      for (var i = 0; i
+                < traceFrames.length; i++) {\n        traceFrames[i].addEventListener('click',
+                function(e) {\n          e.preventDefault();\n          var target
+                = e.target;\n          var frame_id = target.dataset.frameId;\n\n
+                \         if (selectedFrame) {\n            selectedFrame.className
+                = selectedFrame.className.replace(\"selected\", \"\");\n          }\n\n
+                \         target.className += \" selected\";\n          selectedFrame
+                = target;\n\n          // Change the extracted source code\n          changeSourceExtract(frame_id);\n
+                \       });\n\n        function changeSourceExtract(frame_id) {\n
+                \         var el = document.getElementById('frame-source-0-' + frame_id);\n
+                \         if (currentSource && el) {\n            currentSource.className
+                += \" hidden\";\n            el.className = el.className.replace(\"
+                hidden\", \"\");\n            currentSource = el;\n          }\n        }\n
+                \     }\n    })();\n  </script>\n</div>\n\n\n    <h2>\n      Routes\n
+                \   </h2>\n\n    <p>\n      Routes match in priority from top to bottom\n
+                \   </p>\n\n    \n<table id='route_table'>\n  <thead>\n    <tr>\n
+                \     <th>Helper\n        (<a data-route-helper=\"_path\" title=\"Returns
+                a relative path (without the http or domain)\" href=\"#\">Path</a>
+                /\n        <a data-route-helper=\"_url\" title=\"Returns an absolute
+                URL (with the http and domain)\" href=\"#\">Url</a>)\n      </th>\n
+                \     <th class=\"http-verb\">HTTP Verb</th>\n      <th>Path</th>\n
+                \     <th>Controller#Action</th>\n      <th>Source Location</th>\n
+                \   </tr>\n    <tr>\n      <th colspan=\"5\" id=\"search_container\"><input
+                id=\"search\" placeholder=\"Search\" type=\"search\" name=\"query[]\"
+                /></th>\n    </tr>\n  </thead>\n  <tbody class='exact_matches' id='exact_matches'>\n
+                \ </tbody>\n  <tbody class='fuzzy_matches' id='fuzzy_matches'>\n  </tbody>\n
+                \ <tbody>\n    <p>You don't have any routes defined!</p>\n<ul>\n  <li>Please
+                add some routes in <tt>config/routes.rb</tt>.</li>\n  <li>\n    For
+                more information about routes, please see the Rails guide\n    <a
+                href=\"https://guides.rubyonrails.org/routing.html\">Rails Routing
+                from the Outside In</a>.\n  </li>\n</ul>\n\n  </tbody>\n</table>\n\n<script>\n
+                \ // support forEach iterator on NodeList\n  NodeList.prototype.forEach
+                = Array.prototype.forEach;\n\n  // Enables query search functionality\n
+                \ function setupMatchingRoutes() {\n    // Check if there are any
+                matched results in a section\n    function checkNoMatch(section, trElement)
+                {\n      if (section.children.length <= 1) {\n        section.appendChild(trElement);\n
+                \     }\n    }\n\n    // get JSON from URL and invoke callback with
+                result\n    function getJSON(url, success) {\n      var xhr = new
+                XMLHttpRequest();\n      xhr.open('GET', url);\n      xhr.onload =
+                function() {\n        if (this.status == 200)\n          success(JSON.parse(this.response));\n
+                \     };\n      xhr.send();\n    }\n\n    function delayedKeyup(input,
+                callback) {\n      var timeout;\n      input.onkeyup = function(){\n
+                \       if (timeout) clearTimeout(timeout);\n        timeout = setTimeout(callback,
+                300);\n      }\n    }\n\n    // remove params or fragments\n    function
+                sanitizeQuery(query) {\n      return query.replace(/[#?].*/, '');\n
+                \   }\n\n    var pathElements = document.querySelectorAll('#route_table
+                [data-route-path]'),\n        searchElem   = document.querySelector('#search'),\n
+                \       exactSection = document.querySelector('#exact_matches'),\n
+                \       fuzzySection = document.querySelector('#fuzzy_matches');\n\n
+                \   // Remove matches when no search value is present\n    searchElem.onblur
+                = function(e) {\n      if (searchElem.value === \"\") {\n        exactSection.innerHTML
+                = \"\";\n        fuzzySection.innerHTML = \"\";\n      }\n    }\n\n
+                \   function buildTr(string) {\n      var tr = document.createElement('tr');\n
+                \     var th = document.createElement('th');\n      th.setAttribute('colspan',
+                5);\n      tr.appendChild(th);\n      th.innerText = string;\n      return
+                tr;\n    }\n\n    // On key press perform a search for matching paths\n
+                \   delayedKeyup(searchElem, function() {\n      var query = sanitizeQuery(searchElem.value),\n
+                \         defaultExactMatch = buildTr(\"Routes matching '\" + query
+                + \"':\"),\n          defaultFuzzyMatch = buildTr(\"Routes containing
+                '\" + query + \"':\"),\n          noExactMatch      = buildTr('No
+                exact matches found'),\n          noFuzzyMatch      = buildTr('No
+                fuzzy matches found');\n\n      if (!query)\n        return searchElem.onblur();\n\n
+                \     getJSON('/rails/info/routes?query=' + query, function(matches){\n
+                \       // Clear out results section\n        exactSection.replaceChildren(defaultExactMatch);\n
+                \       fuzzySection.replaceChildren(defaultFuzzyMatch);\n\n        //
+                Display exact matches and fuzzy matches\n        pathElements.forEach(function(elem)
+                {\n          var elemPath = elem.getAttribute('data-route-path');\n
+                \         if (matches['exact'].indexOf(elemPath) != -1)\n            exactSection.appendChild(elem.parentNode.cloneNode(true));\n\n
+                \         if (matches['fuzzy'].indexOf(elemPath) != -1)\n            fuzzySection.appendChild(elem.parentNode.cloneNode(true));\n
+                \       })\n\n        // Display 'No Matches' message when no matches
+                are found\n        checkNoMatch(exactSection, noExactMatch);\n        checkNoMatch(fuzzySection,
+                noFuzzyMatch);\n      })\n    })\n  }\n\n  // Enables functionality
+                to toggle between `_path` and `_url` helper suffixes\n  function setupRouteToggleHelperLinks()
+                {\n\n    // Sets content for each element\n    function setValOn(elems,
+                val) {\n      elems.forEach(function(elem) {\n        elem.innerHTML
+                = val;\n      });\n    }\n\n    // Sets onClick event for each element\n
+                \   function onClick(elems, func) {\n      elems.forEach(function(elem)
+                {\n        elem.onclick = func;\n      });\n    }\n\n    var toggleLinks
+                = document.querySelectorAll('#route_table [data-route-helper]');\n\n
+                \   onClick(toggleLinks, function(){\n      var helperTxt   = this.getAttribute(\"data-route-helper\"),\n
+                \         helperElems = document.querySelectorAll('[data-route-name]
+                span.helper');\n\n      setValOn(helperElems, helperTxt);\n    });\n
+                \ }\n\n  setupMatchingRoutes();\n  setupRouteToggleHelperLinks();\n\n
+                \ // Focus the search input after page has loaded\n  document.getElementById('search').focus();\n</script>\n\n\n
+                \ <h2 class=\"request-heading\">Request</h2>\n  <p><b>Parameters</b>:</p>
+                <pre>None</pre>\n\n<div class=\"details\">\n  <div class=\"summary\"><a
+                href=\"#\" onclick=\"return toggleSessionDump()\">Toggle session dump</a></div>\n
+                \ <div id=\"session_dump\" class=\"hidden\"><pre></pre></div>\n</div>\n\n<div
+                class=\"details\">\n  <div class=\"summary\"><a href=\"#\" onclick=\"return
+                toggleEnvDump()\">Toggle env dump</a></div>\n  <div id=\"env_dump\"
+                class=\"hidden\"><pre>HTTP_ACCEPT: &quot;text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5&quot;\nORIGINAL_SCRIPT_NAME:
+                &quot;&quot;\nREMOTE_ADDR: &quot;127.0.0.1&quot;\nSERVER_NAME: &quot;www.example.com&quot;\nSERVER_PROTOCOL:
+                &quot;HTTP/1.0&quot;</pre></div>\n</div>\n\n<h2 class=\"response-heading\">Response</h2>\n<p><b>Headers</b>:</p>
+                <pre>None</pre>\n\n</main>\n\n\n</body>\n</html>\n"
+      tags:
+      - Api::V1::Order
+    post:
+      summary: create
+      responses:
+        '201':
+          description: cria pedido com sucesso (customer)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      customer_id:
+                        type: string
+                      store_id:
+                        type: string
+                      status:
+                        type: string
+                      total:
+                        type: string
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            product_id:
+                              type: string
+                            product_name:
+                              type: string
+                            quantity:
+                              type: integer
+                            unit_price:
+                              type: string
+                            subtotal:
+                              type: string
+                          required:
+                          - id
+                          - product_id
+                          - product_name
+                          - quantity
+                          - unit_price
+                          - subtotal
+                      created_at:
+                        type: string
+                    required:
+                    - id
+                    - customer_id
+                    - store_id
+                    - status
+                    - total
+                    - items
+                    - created_at
+                required:
+                - data
+              example:
+                data:
+                  id: 59eb8de7-b3a2-4357-ad83-2b656d71436f
+                  customer_id: 68f864f8-1417-4fd9-9293-65ec7ac04eb9
+                  store_id: 402c969d-be19-40a4-b753-4348775f7bfd
+                  status: pending
+                  total: '39.8'
+                  items:
+                  - id: e2a9b94d-690b-4475-bd80-cb22f83a7d64
+                    product_id: 97c403be-3d19-44d7-b0a1-1b6f6dcd4ccf
+                    product_name: Produto Teste
+                    quantity: 2
+                    unit_price: '19.9'
+                    subtotal: '39.8'
+                  created_at: '2026-02-19T16:52:16.814Z'
+        '401':
+          description: retorna 401 com token inválido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Identity::Domain::Errors::TokenInvalid
+        '403':
+          description: retorna 403 se seller tentar criar pedido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Forbidden
+        '404':
+          description: retorna erro se items estiver vazio
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+                required:
+                - status
+                - error
+                - exception
+                - traces
+              example: {}
+        '422':
+          description: retorna erro se items estiver vazio
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: string
+                required:
+                - errors
+              example:
+                errors:
+                - empty_items
+      tags:
+      - Api::V1::Order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                store_id:
+                  type: string
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product_id:
+                        type: string
+                      product_name:
+                        type: string
+                      quantity:
+                        type: integer
+                      unit_price:
+                        type: string
+                    required:
+                    - product_id
+                    - product_name
+                    - quantity
+                    - unit_price
+              required:
+              - store_id
+              - items
+            example:
+              store_id: 402c969d-be19-40a4-b753-4348775f7bfd
+              items:
+              - product_id: 97c403be-3d19-44d7-b0a1-1b6f6dcd4ccf
+                product_name: Produto Teste
+                quantity: 2
+                unit_price: '19.90'
+  "/api/v1/orders/{id}":
+    get:
+      summary: show
+      tags:
+      - Api::V1::Order
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        example: b96f3d2c-8054-47ec-a85e-a4c671e2f0a3
+      responses:
+        '200':
+          description: admin pode ver qualquer pedido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      customer_id:
+                        type: string
+                      store_id:
+                        type: string
+                      status:
+                        type: string
+                      total:
+                        type: string
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            product_id:
+                              type: string
+                            product_name:
+                              type: string
+                            quantity:
+                              type: integer
+                            unit_price:
+                              type: string
+                            subtotal:
+                              type: string
+                          required:
+                          - id
+                          - product_id
+                          - product_name
+                          - quantity
+                          - unit_price
+                          - subtotal
+                      created_at:
+                        type: string
+                    required:
+                    - id
+                    - customer_id
+                    - store_id
+                    - status
+                    - total
+                    - items
+                    - created_at
+                required:
+                - data
+              example:
+                data:
+                  id: 55198d30-63c5-4d8c-9f9b-a50a07439938
+                  customer_id: aa91cac8-b7f3-468a-9e46-69f6a48fe5ef
+                  store_id: 3465687d-3f8c-4e0f-ae20-ac5bcabccca2
+                  status: pending
+                  total: '10.0'
+                  items:
+                  - id: 2c0cfa9d-2290-4748-ae2d-ed04b7bad9e2
+                    product_id: 7fdfd87a-1fbd-49ca-b911-408ad638c309
+                    product_name: Produto
+                    quantity: 1
+                    unit_price: '10.0'
+                    subtotal: '10.0'
+                  created_at: '2026-02-19T16:52:19.599Z'
+        '401':
+          description: retorna 401 sem token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Token ausente
+        '403':
+          description: retorna 403 se customer tentar ver pedido de outro customer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Forbidden
+        '404':
+          description: retorna 404 para pedido inexistente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Not found
+  "/api/v1/orders/{id}/cancel":
+    patch:
+      summary: cancel
+      tags:
+      - Api::V1::Order
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        example: b6f886f0-5e72-4990-b8e1-70ebb955de5c
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties: {}
+            example: {}
+      responses:
+        '200':
+          description: admin pode cancelar qualquer pedido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      customer_id:
+                        type: string
+                      store_id:
+                        type: string
+                      status:
+                        type: string
+                      total:
+                        type: string
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            product_id:
+                              type: string
+                            product_name:
+                              type: string
+                            quantity:
+                              type: integer
+                            unit_price:
+                              type: string
+                            subtotal:
+                              type: string
+                          required:
+                          - id
+                          - product_id
+                          - product_name
+                          - quantity
+                          - unit_price
+                          - subtotal
+                      created_at:
+                        type: string
+                    required:
+                    - id
+                    - customer_id
+                    - store_id
+                    - status
+                    - total
+                    - items
+                    - created_at
+                required:
+                - data
+              example:
+                data:
+                  id: ceb89794-92bf-4b85-8488-4d6352f71ed9
+                  customer_id: c1ae51b3-e02d-4830-aa6d-d8eb70f9dd92
+                  store_id: 8c5779e6-8f08-4093-ae5d-19f8e33858b0
+                  status: cancelled
+                  total: '10.0'
+                  items:
+                  - id: 69af525c-cb9a-4e09-9f05-3d92bea076ae
+                    product_id: ea94bca9-2233-43af-9578-103548e2789e
+                    product_name: Produto
+                    quantity: 1
+                    unit_price: '10.0'
+                    subtotal: '10.0'
+                  created_at: '2026-02-19T16:52:21.280Z'
+        '401':
+          description: retorna 401 sem token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Token ausente
+        '403':
+          description: retorna 403 se customer tentar cancelar pedido de outro customer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Forbidden
+        '404':
+          description: retorna 404 para pedido inexistente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Not found
+        '422':
+          description: retorna erro ao cancelar pedido já cancelado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: string
+                required:
+                - errors
+              example:
+                errors:
+                - invalid_transition
+  "/api/v1/webhooks/payments/{id}/simulate":
+    post:
+      summary: payment
+      tags:
+      - Api::V1::Webhook
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        example: 6fe59fed-ed78-4977-b25a-7531cc58e493
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+              required:
+              - status
+            example:
+              status: failed
+      responses:
+        '200':
+          description: simula pagamento recusado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      payment_id:
+                        type: string
+                      order_id:
+                        type: string
+                      status:
+                        type: string
+                      amount:
+                        type: string
+                    required:
+                    - payment_id
+                    - order_id
+                    - status
+                    - amount
+                required:
+                - data
+              example:
+                data:
+                  payment_id: 3df1f495-20ef-41d5-a77b-f96c3951c909
+                  order_id: 31965908-b168-4d6a-aa0a-d3f9c1390cc5
+                  status: failed
+                  amount: '99.9'
+        '404':
+          description: retorna 404 para payment inexistente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Payment not found
+        '422':
+          description: retorna 422 para status inválido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+              example:
+                error: Status must be 'paid' or 'failed'
